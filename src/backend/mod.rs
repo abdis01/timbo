@@ -13,8 +13,21 @@ use std::sync::{Mutex, OnceLock};
 use serde::Serialize;
 
 const LLAMA_URL: &str = "http://localhost:8080/completion";
-const LLAMA_SERVER: &str = "/home/abdi/Desktop/llama-b9770-bin-ubuntu-x64/llama-b9770/llama-server";
-const LLAMA_MODEL: &str = "/home/abdi/Desktop/llama-b9770-bin-ubuntu-x64/llama-b9770/models/llama-3.2-3b.gguf";
+
+fn llama_server_path() -> String {
+    std::env::var("TIMBO_LLAMA_SERVER")
+        .unwrap_or_else(|_| "/home/abdi/Desktop/llama-b9770-bin-ubuntu-x64/llama-b9770/llama-server".into())
+}
+
+fn llama_model_path() -> String {
+    std::env::var("TIMBO_LLAMA_MODEL")
+        .unwrap_or_else(|_| "/home/abdi/Desktop/llama-b9770-bin-ubuntu-x64/llama-b9770/models/llama-3.2-3b.gguf".into())
+}
+
+fn llama_lib_path() -> String {
+    std::env::var("TIMBO_LLAMA_LIB")
+        .unwrap_or_else(|_| "/home/abdi/Desktop/llama-b9770-bin-ubuntu-x64/llama-b9770".into())
+}
 
 static LLAMA_CHILD: OnceLock<Mutex<Option<Child>>> = OnceLock::new();
 
@@ -81,14 +94,18 @@ pub fn start_llama_server() {
         return;
     }
 
-    if !Path::new(LLAMA_SERVER).exists() || !Path::new(LLAMA_MODEL).exists() {
+    let server = llama_server_path();
+    let model = llama_model_path();
+    let lib = llama_lib_path();
+
+    if !Path::new(&server).exists() || !Path::new(&model).exists() {
         println!("llama.cpp or model not found at expected paths");
         return;
     }
 
-    let child = Command::new(LLAMA_SERVER)
+    let child = Command::new(&server)
         .arg("-m")
-        .arg(LLAMA_MODEL)
+        .arg(&model)
         .arg("--port")
         .arg("8080")
         .arg("--ctx-size")
@@ -96,7 +113,7 @@ pub fn start_llama_server() {
         .arg("-t")
         .arg("4")
         .arg("--log-disable")
-        .env("LD_LIBRARY_PATH", "/home/abdi/Desktop/llama-b9770-bin-ubuntu-x64/llama-b9770")
+        .env("LD_LIBRARY_PATH", &lib)
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn();
