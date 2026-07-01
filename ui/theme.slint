@@ -1,0 +1,117 @@
+export global Theme {
+    // ============ SPACING (4px base) ============
+    in property <length> space_0: 0px;
+    in property <length> space_1: 4px;
+    in property <length> space_2: 8px;
+    in property <length> space_3: 12px;
+    in property <length> space_4: 16px;
+    in property <length> space_5: 20px;
+    in property <length> space_6: 24px;
+    in property <length> space_7: 28px;
+    in property <length> space_8: 32px;
+    in property <length> space_9: 36px;
+    in property <length> space_10: 40px;
+    in property <length> space_12: 48px;
+    in property <length> space_14: 56px;
+    in property <length> space_16: 64px;
+    in property <length> space_20: 80px;
+
+    // ============ LAYOUT ============
+    in property <length> width_sidebar: 260px;
+    in property <length> height_titlebar: 38px;
+    in property <length> height_statusbar: 26px;
+    in property <length> height_toolbar: 44px;
+
+    // ============ BORDER RADIUS ============
+    in property <length> radius_none: 0px;
+    in property <length> radius_xs: 4px;
+    in property <length> radius_sm: 6px;
+    in property <length> radius_md: 8px;
+    in property <length> radius_lg: 12px;
+    in property <length> radius_xl: 16px;
+    in property <length> radius_2xl: 20px;
+    in property <length> radius_full: 9999px;
+
+    // ============ TYPOGRAPHY ============
+    in property <length> text_xxs: 10px;
+    in property <length> text_xs: 11px;
+    in property <length> text_sm: 12px;
+    in property <length> text_base: 13px;
+    in property <length> text_md: 14px;
+    in property <length> text_lg: 16px;
+    in property <length> text_xl: 18px;
+    in property <length> text_2xl: 20px;
+    in property <length> text_3xl: 24px;
+    in property <length> text_4xl: 30px;
+    in property <length> text_5xl: 36px;
+
+    in property <int> font_light: 300;
+    in property <int> font_normal: 400;
+    in property <int> font_medium: 500;
+    in property <int> font_semibold: 600;
+    in property <int> font_bold: 700;
+
+    // ============ FONTS ============
+    in property <string> font_heading: "Caveat";
+    in property <string> font_body: "Nunito";
+
+    // ============ ANIMATION ============
+    in property <duration> duration_instant: 50ms;
+    in property <duration> duration_fast: 100ms;
+    in property <duration> duration_normal: 150ms;
+    in property <duration> duration_slow: 250ms;
+    in property <duration> duration_slower: 350ms;
+    in property <duration> duration_page: 200ms;
+
+    // ============ COLOR PALETTE (filled by Rust) ============
+    in property <color> bg_0;
+    in property <color> bg_50;
+    in property <color> bg_100;
+    in property <color> bg_200;
+    in property <color> bg_300;
+    in property <color> bg_400;
+    in property <color> bg_500;
+
+    in property <color> border_0;
+    in property <color> border_50;
+    in property <color> border_100;
+    in property <color> border_200;
+
+    in property <color> text_0;
+    in property <color> text_50;
+    in property <color> text_100;
+    in property <color> text_150;
+    in property <color> text_200;
+    in property <color> text_muted;
+    in property <color> text_placeholder;
+    in property <color> text_link;
+
+    // Accent
+    in property <color> accent_0;
+    in property <color> accent_50;
+    in property <color> accent_100;
+    in property <color> accent_bg;
+    in property <color> accent_text;
+
+    // Semantic
+    in property <color> success_0;
+    in property <color> success_bg;
+    in property <color> success_text;
+    in property <color> warning_0;
+    in property <color> warning_bg;
+    in property <color> warning_text;
+    in property <color> error_0;
+    in property <color> error_bg;
+    in property <color> error_text;
+    in property <color> info_0;
+    in property <color> info_bg;
+    in property <color> info_text;
+
+    // Deprecated compat aliases
+    in property <color> surface_0;
+    in property <color> surface_50;
+    in property <color> surface_100;
+    in property <color> divider;
+
+    in property <bool> is_dark: true;
+}

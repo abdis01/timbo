@@ -1,0 +1,74 @@
+import { Theme } from "theme.slint";
+
+export component Titlebar inherits Rectangle {
+    in property <string> current_view: "dashboard";
+    callback open_search();
+    callback open_command_palette();
+    callback toggle_sidebar();
+    callback minimize();
+    callback maximize();
+    callback close();
+
+    height: Theme.height_titlebar;
+    background: Theme.bg_100;
+
+    HorizontalLayout {
+        spacing: Theme.space_2;
+        padding-left: Theme.space_3;
+        padding-right: Theme.space_3;
+
+        // macOS-style traffic lights
+        HorizontalLayout {
+            spacing: Theme.space_2;
+            Rectangle {
+                width: 12px; height: 12px; border-radius: Theme.radius_full;
+                background: Theme.error_0;
+                close-ta := TouchArea { clicked => { root.close(); } }
+            }
+            Rectangle {
+                width: 12px; height: 12px; border-radius: Theme.radius_full;
+                background: Theme.warning_0;
+                min-ta := TouchArea { clicked => { root.minimize(); } }
+            }
+            Rectangle {
+                width: 12px; height: 12px; border-radius: Theme.radius_full;
+                background: Theme.success_0;
+                max-ta := TouchArea { clicked => { root.maximize(); } }
+            }
+        }
+
+        Rectangle { width: 1px; height: Theme.space_5; background: Theme.border_0; }
+
+        // View title
+        Text {
+            text: {
+                if root.current_view == "dashboard" { "Home" }
+                else if root.current_view == "notes" { "Notes" }
+                else if root.current_view == "chat" { "Chat" }
+                else if root.current_view == "search" { "Search" }
+                else if root.current_view == "files" { "Files" }
+                else if root.current_view == "settings" { "Settings" }
+                else { "" }
+            };
+            font-size: Theme.text_sm;
+            font-weight: Theme.font_medium;
+            font-family: Theme.font_body;
+            color: Theme.text_100;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+
+        // Action buttons
+        HorizontalLayout {
+            spacing: Theme.space_2;
+            Rectangle {
+                width: 28px; height: 28px;
+                border-radius: Theme.radius_md;
+                background: search-ta.has-hover ? Theme.bg_300 : Theme.bg_200;
+                animate background { duration: Theme.duration_fast; }
+                Text { text: "\u{2318}K"; font-family: Theme.font_body; font-size: 10px; color: Theme.text_100; horizontal-alignment: center; vertical-alignment: center; }
+                search-ta := TouchArea { clicked => { root.open_command_palette(); } }
+            }
+        }
+    }
+}

@@ -1,0 +1,59 @@
+import { Theme } from "theme.slint";
+
+export component StatusBar inherits Rectangle {
+    in property <bool> ai_online: false;
+    in property <bool> ai_thinking: false;
+    in property <bool> is_portable: false;
+    in property <string> active_model: "";
+    in property <string> ai_provider: "";
+    in property <string> status_text: "Ready";
+
+    height: Theme.height_statusbar;
+    background: Theme.bg_100;
+
+    HorizontalLayout {
+        spacing: Theme.space_2;
+        padding-left: Theme.space_2;
+        padding-right: Theme.space_2;
+
+        Rectangle {
+            width: 6px; height: 6px; border-radius: Theme.radius_full;
+            background: root.ai_online ? Theme.success_0 : Theme.error_0;
+            animate background { duration: Theme.duration_normal; }
+        }
+        Text {
+            text: root.ai_online ? "AI Online" : "AI Offline";
+            font-size: 10px; font-family: Theme.font_body; color: root.ai_online ? Theme.success_0 : Theme.error_0; vertical-alignment: center;
+        }
+
+        Rectangle { width: 1px; height: Theme.space_4; background: Theme.border_0; }
+
+        Text {
+            text: root.ai_provider; font-size: 10px; font-family: Theme.font_body; color: Theme.text_150; vertical-alignment: center;
+        }
+
+        // AI thinking indicator
+        if root.ai_thinking: Rectangle {
+            width: 16px; height: 16px; border-radius: Theme.radius_full;
+            background: Theme.info_bg;
+            HorizontalLayout {
+                padding: 0; spacing: 2px;
+                Rectangle { width: 3px; height: 3px; border-radius: Theme.radius_full; background: Theme.info_0; }
+                Rectangle { width: 3px; height: 3px; border-radius: Theme.radius_full; background: Theme.info_0; }
+                Rectangle { width: 3px; height: 3px; border-radius: Theme.radius_full; background: Theme.info_0; }
+            }
+        }
+
+        Rectangle { horizontal-stretch: 1; }
+
+        Text {
+            text: root.is_portable ? "Portable" : "Desktop";
+            font-size: 10px; font-family: Theme.font_body; color: Theme.text_150; vertical-alignment: center;
+        }
+        Rectangle {
+            width: 6px; height: 6px; border-radius: Theme.radius_full;
+            background: root.is_portable ? Theme.info_0 : Theme.text_150;
+            animate background { duration: Theme.duration_normal; }
+        }
+    }
+}

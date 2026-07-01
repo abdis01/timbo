@@ -1,0 +1,186 @@
+import { LineEdit, ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+
+export component Settings inherits Rectangle {
+    in-out property <string> display_name: "";
+    in-out property <bool> use_local_ai: true;
+    in-out property <string> custom_api_url: "";
+    in-out property <string> custom_api_key: "";
+    in-out property <string> theme_mode: "dark";
+    in-out property <bool> is_portable: false;
+    in property <image> avatar_image;
+    in property <bool> has_avatar: false;
+    in-out property <string> save_status: "";
+    callback theme_changed(string);
+    callback save_settings(string, bool, string, string, bool);
+    callback choose_avatar();
+
+    background: Theme.bg_50;
+
+    Flickable {
+        VerticalLayout {
+            padding: Theme.space_8; spacing: Theme.space_6;
+            max-width: 640px;
+
+            Text { text: "Settings"; font-family: Theme.font_heading; font-size: Theme.text_3xl; font-weight: Theme.font_bold; color: Theme.text_0; }
+
+            // Profile
+            Rectangle {
+                border-radius: Theme.radius_lg; background: Theme.bg_100;
+                border-width: 1px; border-color: Theme.border_0;
+                VerticalLayout {
+                    padding: Theme.space_5; spacing: Theme.space_4;
+                    Text { text: "Profile"; font-size: Theme.text_base; font-weight: Theme.font_semibold; font-family: Theme.font_body; color: Theme.text_50; }
+
+                    HorizontalLayout {
+                        spacing: Theme.space_4;
+                        // Avatar
+                        Rectangle {
+                            width: 64px; height: 64px; border-radius: Theme.radius_full;
+                            background: Theme.accent_0;
+                            clip: true;
+                            if root.has_avatar: Image {
+                                source: root.avatar_image;
+                                width: 64px; height: 64px;
+                            }
+                            if !root.has_avatar: Text {
+                                text: "U";
+                                font-size: Theme.text_2xl; font-weight: Theme.font_bold; font-family: Theme.font_body;
+                                color: Theme.accent_text; horizontal-alignment: center; vertical-alignment: center;
+                            }
+                        }
+                        VerticalLayout {
+                            spacing: Theme.space_2;
+                            HorizontalLayout {
+                                spacing: Theme.space_3;
+                                Text { text: "Name"; font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_50; vertical-alignment: center; min-width: 60px; }
+                                name-input := LineEdit {
+                                    text: root.display_name; font-size: Theme.text_sm; font-family: Theme.font_body; horizontal-stretch: 1;
+                                    placeholder-text: "Your name";
+                                    edited => { root.display_name = self.text; }
+                                }
+                            }
+                            Rectangle {
+                                height: 28px; border-radius: Theme.radius_md;
+                                background: av-ta.has-hover ? Theme.bg_300 : Theme.bg_200;
+                                animate background { duration: Theme.duration_fast; }
+                                Text {
+                                    text: "Change Picture";
+                                    font-size: Theme.text_xs; font-family: Theme.font_body; color: Theme.text_50;
+                                    horizontal-alignment: center; vertical-alignment: center;
+                                }
+                                av-ta := TouchArea { clicked => { root.choose_avatar(); } }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Appearance
+            Rectangle {
+                border-radius: Theme.radius_lg; background: Theme.bg_100;
+                border-width: 1px; border-color: Theme.border_0;
+                VerticalLayout {
+                    padding: Theme.space_5; spacing: Theme.space_4;
+                    Text { text: "Appearance"; font-size: Theme.text_base; font-weight: Theme.font_semibold; font-family: Theme.font_body; color: Theme.text_50; }
+                    HorizontalLayout {
+                        spacing: Theme.space_3;
+                        Text { text: "Theme"; font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_50; vertical-alignment: center; horizontal-stretch: 1; }
+                        Rectangle {
+                            width: 72px; height: 28px; border-radius: Theme.radius_full;
+                            background: Theme.bg_200;
+                            animate background { duration: Theme.duration_normal; }
+                            Rectangle {
+                                width: 24px; height: 24px; border-radius: Theme.radius_full;
+                                background: root.theme_mode == "dark" ? Theme.text_0 : Theme.bg_300;
+                                x: root.theme_mode == "dark" ? 40px : 4px;
+                                y: 2px;
+                                animate x { duration: Theme.duration_normal; }
+                                tt-ta := TouchArea {
+                                    clicked => {
+                                        if root.theme_mode == "dark" { root.theme_mode = "light"; root.theme_changed("light"); }
+                                        else { root.theme_mode = "dark"; root.theme_changed("dark"); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Text {
+                        text: root.theme_mode == "dark" ? "Dark mode" : "Light mode";
+                        font-size: Theme.text_xs; font-family: Theme.font_body; color: Theme.text_150;
+                    }
+                }
+            }
+
+            // AI Configuration
+            Rectangle {
+                border-radius: Theme.radius_lg; background: Theme.bg_100;
+                border-width: 1px; border-color: Theme.border_0;
+                VerticalLayout {
+                    padding: Theme.space_5; spacing: Theme.space_4;
+                    Text { text: "AI Configuration"; font-size: Theme.text_base; font-weight: Theme.font_semibold; font-family: Theme.font_body; color: Theme.text_50; }
+                    HorizontalLayout {
+                        spacing: Theme.space_3;
+                        Text { text: "Use Local AI"; font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_50; vertical-alignment: center; horizontal-stretch: 1; }
+                        Rectangle {
+                            width: 72px; height: 28px; border-radius: Theme.radius_full;
+                            background: Theme.bg_200;
+                            animate background { duration: Theme.duration_normal; }
+                            Rectangle {
+                                width: 24px; height: 24px; border-radius: Theme.radius_full;
+                                background: root.use_local_ai ? Theme.success_0 : Theme.bg_300;
+                                x: root.use_local_ai ? 40px : 4px;
+                                y: 2px;
+                                animate x { duration: Theme.duration_normal; }
+                                local-ta := TouchArea { clicked => { root.use_local_ai = !root.use_local_ai; } }
+                            }
+                        }
+                    }
+                    // Show custom API fields when local AI is OFF
+                    if !root.use_local_ai: VerticalLayout {
+                        spacing: Theme.space_3;
+                        HorizontalLayout {
+                            spacing: Theme.space_3;
+                            Text { text: "API URL"; font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_50; vertical-alignment: center; min-width: 70px; }
+                            url-input := LineEdit {
+                                text: root.custom_api_url; font-size: Theme.text_sm; font-family: Theme.font_body; horizontal-stretch: 1;
+                                placeholder-text: "https://api.openai.com/v1";
+                                edited => { root.custom_api_url = self.text; }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: Theme.space_3;
+                            Text { text: "API Key"; font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_50; vertical-alignment: center; min-width: 70px; }
+                            key-input := LineEdit {
+                                text: root.custom_api_key; font-size: Theme.text_sm; font-family: Theme.font_body; horizontal-stretch: 1;
+                                placeholder-text: "sk-...";
+                                edited => { root.custom_api_key = self.text; }
+                            }
+                        }
+                        Text {
+                            text: "Only needed if you want to use OpenAI/Anthropic instead of local AI";
+                            font-size: Theme.text_xxs; font-family: Theme.font_body; color: Theme.text_200; wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+
+            // Save Button
+            Rectangle {
+                height: Theme.space_10; border-radius: Theme.radius_lg;
+                background: save-ta.has-hover ? Theme.accent_bg : Theme.accent_0;
+                animate background { duration: Theme.duration_fast; }
+                Text {
+                    text: root.save_status == "" ? "Save Settings" : root.save_status;
+                    font-size: Theme.text_base; font-weight: Theme.font_semibold; font-family: Theme.font_body;
+                    color: Theme.accent_text; horizontal-alignment: center; vertical-alignment: center;
+                }
+                save-ta := TouchArea { clicked => {
+                    root.save_settings(root.display_name, root.use_local_ai, root.custom_api_url, root.custom_api_key, root.is_portable);
+                }}
+            }
+
+            Rectangle { height: Theme.space_10; }
+        }
+    }
+}

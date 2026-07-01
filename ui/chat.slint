@@ -1,0 +1,154 @@
+import { ListView, TextEdit } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { UiMessage } from "types.slint";
+
+export component Chat inherits Rectangle {
+    in property <[UiMessage]> messages: [];
+    in property <bool> ai_online: false;
+    in property <bool> ai_thinking: false;
+    in-out property <string> current_message: "";
+    callback send_message(string);
+    callback new_chat();
+    callback message_changed(string);
+
+    background: Theme.bg_50;
+
+    VerticalLayout {
+        spacing: 0;
+
+        // Header
+        Rectangle {
+            height: Theme.height_toolbar;
+            background: Theme.bg_100;
+            HorizontalLayout {
+                padding: Theme.space_3; spacing: Theme.space_3;
+                Text {
+                    text: "Chat"; font-size: Theme.text_md; font-weight: Theme.font_semibold;
+                    font-family: Theme.font_heading;
+                    color: Theme.text_0; vertical-alignment: center; horizontal-stretch: 1;
+                }
+                Rectangle {
+                    width: 28px; height: 28px; border-radius: Theme.radius_md;
+                    background: new-ta.has-hover ? Theme.bg_300 : Theme.bg_200;
+                    animate background { duration: Theme.duration_fast; }
+                    Text { text: "+"; font-family: Theme.font_body; font-size: 14px; color: Theme.text_100; horizontal-alignment: center; vertical-alignment: center; }
+                    new-ta := TouchArea { clicked => { root.new_chat(); } }
+                }
+            }
+        }
+
+        Rectangle { height: 1px; background: Theme.border_0; }
+
+        // Empty state
+        if root.messages.length == 0: Rectangle {
+            vertical-stretch: 1;
+            Text {
+                text: "Start a conversation with AI";
+                font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_150;
+                horizontal-alignment: center; vertical-alignment: center;
+            }
+        }
+
+        // Message list
+        if root.messages.length > 0: Rectangle {
+            vertical-stretch: 1;
+            ListView {
+                for msg in root.messages: Rectangle {
+                    HorizontalLayout {
+                        padding: Theme.space_3; spacing: Theme.space_2;
+
+                        // Spacer for user messages (right-aligned)
+                        if msg.is_user: Rectangle { horizontal-stretch: 1; }
+
+                        // Avatar
+                        Rectangle {
+                            width: 26px; height: 26px; border-radius: Theme.radius_full;
+                            background: msg.is_user ? Theme.accent_0 : Theme.info_0;
+                            Text {
+                                text: msg.is_user ? "U" : "A";
+                                font-size: Theme.text_xs; font-weight: Theme.font_bold; font-family: Theme.font_body;
+                                color: msg.is_user ? Theme.accent_text : Theme.info_text;
+                                horizontal-alignment: center; vertical-alignment: center;
+                            }
+                        }
+
+                        // Bubble
+                        Rectangle {
+                            max-width: 560px;
+                            border-radius: Theme.radius_md;
+                            background: msg.is_user ? Theme.accent_bg : Theme.bg_100;
+                            border-width: msg.is_user ? 0px : 1px;
+                            border-color: msg.is_user ? transparent : Theme.border_0;
+                            VerticalLayout {
+                                padding: Theme.space_3;
+                                Text {
+                                    text: msg.content; font-size: Theme.text_sm; font-family: Theme.font_body;
+                                    color: msg.is_user ? Theme.text_0 : Theme.text_50;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+
+                        // Spacer for AI messages (left-aligned)
+                        if !msg.is_user: Rectangle { horizontal-stretch: 1; }
+                    }
+                }
+            }
+        }
+
+        // Thinking indicator
+        if root.ai_thinking: Rectangle {
+            height: Theme.space_8;
+            background: Theme.bg_100;
+            HorizontalLayout {
+                padding-left: Theme.space_4; spacing: Theme.space_2;
+                Rectangle { width: 6px; height: 6px; border-radius: Theme.radius_full; background: Theme.info_0; }
+                Rectangle { width: 6px; height: 6px; border-radius: Theme.radius_full; background: Theme.info_0; }
+                Rectangle { width: 6px; height: 6px; border-radius: Theme.radius_full; background: Theme.info_0; }
+                Text { text: "thinking"; font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_100; vertical-alignment: center; }
+            }
+        }
+
+        Rectangle { height: 1px; background: Theme.border_0; }
+
+        // Input area
+        Rectangle {
+            height: Theme.space_16;
+            background: Theme.bg_100;
+            HorizontalLayout {
+                padding-left: Theme.space_3;
+                padding-right: Theme.space_3;
+                spacing: Theme.space_2;
+                input := TextEdit {
+                    horizontal-stretch: 1;
+                    text: root.current_message;
+                    font-size: Theme.text_sm;
+                    font-family: Theme.font_body;
+                    placeholder-text: "Type a message...";
+                    edited => { root.current_message = self.text; }
+                    key-pressed(event) => {
+                        if (event.text == Key.Return && !event.modifiers.shift && root.current_message != "") {
+                            root.send_message(root.current_message);
+                            root.current_message = "";
+                            accept
+                        } else { reject }
+                    }
+                }
+                Rectangle {
+                    width: 36px; height: 36px; border-radius: Theme.radius_md;
+                    background: send-ta.has-hover ? Theme.accent_bg : Theme.accent_0;
+                    animate background { duration: Theme.duration_fast; }
+                    Text { text: "\u{2192}"; font-family: Theme.font_body; font-size: 16px; color: Theme.accent_text; horizontal-alignment: center; vertical-alignment: center; }
+                    send-ta := TouchArea { 
+                        clicked => { 
+                            if root.current_message != "" {
+                                root.send_message(root.current_message);
+                                root.current_message = "";
+                            }
+                        } 
+                    }
+                }
+            }
+        }
+    }
+}

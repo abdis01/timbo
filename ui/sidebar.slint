@@ -1,0 +1,185 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { UiNote, UiChat } from "types.slint";
+
+export component Sidebar inherits Rectangle {
+    in property <int> selected_note_index: -1;
+    in property <int> selected_chat_index: -1;
+    in property <string> profile_name: "";
+    in property <string> profile_initials: "";
+    in property <image> avatar_image;
+    in property <bool> has_avatar: false;
+    in property <[UiNote]> notes_list: [];
+    in property <[UiChat]> chat_list: [];
+
+    callback create_note();
+    callback select_note(string, int);
+    callback new_chat();
+    callback select_chat(string, int);
+    callback open_settings();
+    callback open_files();
+    callback open_search();
+    callback dashboard();
+
+    width: Theme.width_sidebar;
+    background: Theme.bg_100;
+
+    VerticalLayout {
+        padding: 0; spacing: 0;
+
+        // Brand
+        Rectangle {
+            height: Theme.space_12;
+            VerticalLayout {
+                padding-left: Theme.space_4;
+                padding-right: Theme.space_4;
+                Text {
+                    text: "Timbo";
+                    font-family: Theme.font_heading;
+                    font-size: Theme.text_2xl;
+                    font-weight: Theme.font_bold;
+                    color: Theme.accent_0;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Rectangle { height: 1px; background: Theme.border_0; }
+
+        // Notes section
+        HorizontalLayout {
+            padding-left: Theme.space_3; padding-right: Theme.space_2;
+            height: Theme.space_10; spacing: Theme.space_2;
+            Text {
+                text: "NOTES"; font-size: Theme.text_xxs; color: Theme.text_150;
+                font-family: Theme.font_body; letter-spacing: 1px; vertical-alignment: center; horizontal-stretch: 1;
+            }
+            Rectangle {
+                width: 24px; height: 24px; border-radius: Theme.radius_sm;
+                background: nt-add.has-hover ? Theme.bg_300 : Theme.bg_100;
+                animate background { duration: Theme.duration_fast; }
+                Text { text: "+"; font-family: Theme.font_body; font-size: 14px; color: Theme.text_100; horizontal-alignment: center; vertical-alignment: center; }
+                nt-add := TouchArea { clicked => { root.create_note(); } }
+            }
+        }
+
+        ListView {
+            for note[idx] in root.notes_list: Rectangle {
+                height: Theme.space_8;
+                border-radius: Theme.radius_md;
+                background: idx == root.selected_note_index ? Theme.accent_bg : (n-ta.has-hover ? Theme.bg_200 : transparent);
+                animate background { duration: Theme.duration_normal; }
+                HorizontalLayout {
+                    padding-left: Theme.space_4; padding-right: Theme.space_2;
+                    Text {
+                        text: note.name; font-size: Theme.text_sm; font-family: Theme.font_body;
+                        color: idx == root.selected_note_index ? Theme.accent_0 : Theme.text_50;
+                        vertical-alignment: center; horizontal-stretch: 1; overflow: elide;
+                    }
+                }
+                n-ta := TouchArea { clicked => { root.select_note(note.name, idx); } }
+            }
+        }
+
+        Rectangle { height: 1px; background: Theme.border_0; }
+
+        // Chats section
+        HorizontalLayout {
+            padding-left: Theme.space_3; padding-right: Theme.space_2;
+            height: Theme.space_10; spacing: Theme.space_2;
+            Text {
+                text: "CHATS"; font-size: Theme.text_xxs; color: Theme.text_150;
+                font-family: Theme.font_body; letter-spacing: 1px; vertical-alignment: center; horizontal-stretch: 1;
+            }
+            Rectangle {
+                width: 24px; height: 24px; border-radius: Theme.radius_sm;
+                background: ch-add.has-hover ? Theme.bg_300 : Theme.bg_100;
+                animate background { duration: Theme.duration_fast; }
+                Text { text: "+"; font-family: Theme.font_body; font-size: 14px; color: Theme.text_100; horizontal-alignment: center; vertical-alignment: center; }
+                ch-add := TouchArea { clicked => { root.new_chat(); } }
+            }
+        }
+
+        ListView {
+            for chat[idx] in root.chat_list: Rectangle {
+                height: Theme.space_8;
+                border-radius: Theme.radius_md;
+                background: idx == root.selected_chat_index ? Theme.info_bg : (c-ta.has-hover ? Theme.bg_200 : transparent);
+                animate background { duration: Theme.duration_normal; }
+                HorizontalLayout {
+                    padding-left: Theme.space_4; padding-right: Theme.space_2;
+                    Text {
+                        text: chat.title; font-size: Theme.text_sm; font-family: Theme.font_body;
+                        color: idx == root.selected_chat_index ? Theme.info_0 : Theme.text_50;
+                        vertical-alignment: center; horizontal-stretch: 1; overflow: elide;
+                    }
+                }
+                c-ta := TouchArea { clicked => { root.select_chat(chat.id, idx); } }
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+
+        // Bottom nav
+        HorizontalLayout {
+            spacing: Theme.space_1; padding: Theme.space_2;
+            Rectangle {
+                height: Theme.space_8; horizontal-stretch: 1;
+                border-radius: Theme.radius_md;
+                background: n-dash.has-hover ? Theme.bg_300 : transparent;
+                animate background { duration: Theme.duration_normal; }
+                Text { text: "Home"; font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_100; horizontal-alignment: center; vertical-alignment: center; }
+                n-dash := TouchArea { clicked => { root.dashboard(); } }
+            }
+            Rectangle {
+                height: Theme.space_8; horizontal-stretch: 1;
+                border-radius: Theme.radius_md;
+                background: n-files.has-hover ? Theme.bg_300 : transparent;
+                animate background { duration: Theme.duration_normal; }
+                Text { text: "Files"; font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_100; horizontal-alignment: center; vertical-alignment: center; }
+                n-files := TouchArea { clicked => { root.open_files(); } }
+            }
+            Rectangle {
+                height: Theme.space_8; horizontal-stretch: 1;
+                border-radius: Theme.radius_md;
+                background: n-srch.has-hover ? Theme.bg_300 : transparent;
+                animate background { duration: Theme.duration_normal; }
+                Text { text: "Search"; font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_100; horizontal-alignment: center; vertical-alignment: center; }
+                n-srch := TouchArea { clicked => { root.open_search(); } }
+            }
+        }
+
+        // Profile / Settings
+        Rectangle {
+            height: Theme.space_10;
+            border-radius: Theme.radius_md;
+            background: p-ta.has-hover ? Theme.bg_300 : transparent;
+            animate background { duration: Theme.duration_normal; }
+            HorizontalLayout {
+                padding: Theme.space_3; spacing: Theme.space_3;
+                Rectangle {
+                    width: 28px; height: 28px; border-radius: Theme.radius_full;
+                    background: Theme.accent_0;
+                    clip: true;
+                    if root.has_avatar: Image {
+                        source: root.avatar_image;
+                        width: 28px; height: 28px;
+                    }
+                    if !root.has_avatar: Text {
+                        text: root.profile_initials == "" ? "?" : root.profile_initials;
+                        font-size: Theme.text_sm; font-weight: Theme.font_bold; font-family: Theme.font_body;
+                        color: Theme.accent_text; horizontal-alignment: center; vertical-alignment: center;
+                    }
+                }
+                Text {
+                    text: root.profile_name == "" ? "Settings" : root.profile_name;
+                    font-size: Theme.text_sm; font-family: Theme.font_body;
+                    color: Theme.text_50;
+                    vertical-alignment: center; horizontal-stretch: 1; overflow: elide;
+                }
+                Text { text: "\u{2699}"; font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_150; vertical-alignment: center; }
+            }
+            p-ta := TouchArea { clicked => { root.open_settings(); } }
+        }
+    }
+}

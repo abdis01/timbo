@@ -1,0 +1,130 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { UiNote } from "types.slint";
+
+export component Dashboard inherits Rectangle {
+    in property <[UiNote]> notes_list: [];
+    in property <bool> ai_online: false;
+    in property <string> user_name: "there";
+    callback create_note();
+    callback new_chat();
+    callback open_note(string);
+
+    background: Theme.bg_50;
+
+    Flickable {
+        VerticalLayout {
+            padding: Theme.space_8;
+            spacing: Theme.space_6;
+
+            // Hero
+            Rectangle {
+                VerticalLayout {
+                    spacing: Theme.space_2;
+Text {
+                        text: "Welcome back, " + root.user_name;
+                        font-family: Theme.font_heading;
+                        font-size: Theme.text_4xl; font-weight: Theme.font_bold; color: Theme.text_0;
+                    }
+                    Text {
+                        text: "Your notes, chats, and files in one place.";
+                        font-family: Theme.font_body; font-size: Theme.text_base; color: Theme.text_100;
+                    }
+                }
+            }
+
+            // Quick action cards
+            HorizontalLayout {
+                spacing: Theme.space_3;
+                Rectangle {
+                    height: Theme.space_10; horizontal-stretch: 1;
+                    border-radius: Theme.radius_lg;
+                    background: nn-ta.has-hover ? Theme.bg_200 : Theme.bg_100;
+                    animate background { duration: Theme.duration_normal; }
+                    border-width: 1px; border-color: Theme.border_0;
+                    Text { text: "New Note"; font-family: Theme.font_body; font-size: Theme.text_sm; color: Theme.text_50; horizontal-alignment: center; vertical-alignment: center; }
+                    nn-ta := TouchArea { clicked => { root.create_note(); } }
+                }
+                Rectangle {
+                    height: Theme.space_10; horizontal-stretch: 1;
+                    border-radius: Theme.radius_lg;
+                    background: nc-ta.has-hover ? Theme.bg_200 : Theme.bg_100;
+                    animate background { duration: Theme.duration_normal; }
+                    border-width: 1px; border-color: Theme.border_0;
+                    Text { text: "New Chat"; font-family: Theme.font_body; font-size: Theme.text_sm; color: Theme.text_50; horizontal-alignment: center; vertical-alignment: center; }
+                    nc-ta := TouchArea { clicked => { root.new_chat(); } }
+                }
+            }
+
+            // AI status indicator
+            Rectangle {
+                border-radius: Theme.radius_lg;
+                background: Theme.bg_100;
+                border-width: 1px; border-color: Theme.border_0;
+                HorizontalLayout {
+                    padding: Theme.space_4; spacing: Theme.space_3;
+                    Rectangle {
+                        width: 8px; height: 8px; border-radius: Theme.radius_full;
+                        background: root.ai_online ? Theme.success_0 : Theme.error_0;
+                        animate background { duration: Theme.duration_normal; }
+                    }
+                    Text {
+                        text: root.ai_online ? "AI ready" : "AI offline";
+                        font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_50;
+                        vertical-alignment: center; horizontal-stretch: 1;
+                    }
+                    Rectangle {
+                        width: 56px; height: 22px; border-radius: Theme.radius_full;
+                        background: root.ai_online ? Theme.success_bg : Theme.error_bg;
+                        Text {
+                            text: root.ai_online ? "Online" : "Offline";
+                            font-size: 10px; font-weight: Theme.font_medium; font-family: Theme.font_body;
+                            color: root.ai_online ? Theme.success_0 : Theme.error_0;
+                            horizontal-alignment: center; vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+
+            Rectangle { height: 1px; background: Theme.border_0; }
+
+            Text {
+                text: "Recent Notes";
+                font-family: Theme.font_heading;
+                font-size: Theme.text_xl; font-weight: Theme.font_semibold; color: Theme.text_50;
+            }
+
+            // Empty state
+            if root.notes_list.length == 0: Rectangle {
+                border-radius: Theme.radius_lg;
+                background: Theme.bg_100; border-width: 1px; border-color: Theme.border_0;
+                height: Theme.space_14;
+                Text {
+                    text: "No notes yet. Create your first note to get started.";
+                    font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_150;
+                    horizontal-alignment: center; vertical-alignment: center;
+                }
+            }
+
+            // Note list
+            if root.notes_list.length > 0: ListView {
+                vertical-stretch: 1;
+                for note[idx] in root.notes_list: Rectangle {
+                    height: Theme.space_10; border-radius: Theme.radius_lg;
+                    background: nta.has-hover ? Theme.bg_200 : Theme.bg_100;
+                    animate background { duration: Theme.duration_normal; }
+                    border-width: 1px; border-color: Theme.border_0;
+                    HorizontalLayout {
+                        padding-left: Theme.space_3; padding-right: Theme.space_3;
+                        Text {
+                            text: note.name; font-size: Theme.text_sm; font-family: Theme.font_body;
+                            color: Theme.text_50;
+                            horizontal-stretch: 1; vertical-alignment: center; overflow: elide;
+                        }
+                    }
+                    nta := TouchArea { clicked => { root.open_note(note.name); } }
+                }
+            }
+        }
+    }
+}

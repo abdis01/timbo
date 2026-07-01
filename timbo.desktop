@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Timbo
+Comment=Offline AI Note-Taking App
+Exec=/home/abdi/timbo/target/release/timbo
+Icon=/home/abdi/timbo/assets/icons/timbo.png
+Terminal=false
+Categories=Utility;TextEditor;Office;
+StartupWMClass=timbo

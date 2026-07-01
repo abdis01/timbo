@@ -1,0 +1,69 @@
+import { ListView, LineEdit } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { SearchResult } from "types.slint";
+
+export component SearchPanel inherits Rectangle {
+    in property <[SearchResult]> results: [];
+    in property <string> query: "";
+    callback query_changed(string);
+    callback select_result(string);
+    callback close_search();
+
+    background: Theme.bg_50;
+
+    VerticalLayout {
+        padding: Theme.space_4; spacing: Theme.space_3;
+
+        Rectangle {
+            height: Theme.space_10; border-radius: Theme.radius_md;
+            background: Theme.bg_100; border-width: 1px; border-color: Theme.border_0;
+            HorizontalLayout {
+                padding-left: Theme.space_3; spacing: Theme.space_2;
+                Text { text: "/"; font-family: Theme.font_body; font-size: Theme.text_lg; color: Theme.text_150; vertical-alignment: center; }
+                input := LineEdit {
+                    text: root.query; horizontal-stretch: 1; font-size: Theme.text_base; font-family: Theme.font_body;
+                    placeholder-text: "Search notes, chats, files...";
+                    edited => { root.query_changed(self.text); }
+                }
+            }
+        }
+
+        if root.query != "": Rectangle {
+            Text {
+                text: root.results.length > 0 ? "Results: " + root.results.length : "";
+                font-size: Theme.text_xs; font-family: Theme.font_body; color: Theme.text_150;
+            }
+        }
+
+        if root.results.length > 0: ListView {
+            for result in root.results: Rectangle {
+                height: Theme.space_10; border-radius: Theme.radius_md;
+                background: res-ta.has-hover ? Theme.bg_200 : Theme.bg_100;
+                animate background { duration: Theme.duration_fast; }
+                border-width: 1px; border-color: Theme.border_0;
+                HorizontalLayout {
+                    padding-left: Theme.space_3; padding-right: Theme.space_3;
+                    Text {
+                        text: result.title; font-size: Theme.text_sm; font-weight: Theme.font_medium; font-family: Theme.font_body;
+                        color: Theme.text_50; horizontal-stretch: 1; vertical-alignment: center; overflow: elide;
+                    }
+                    Text {
+                        text: result.description; font-size: Theme.text_xs; font-family: Theme.font_body;
+                        color: Theme.text_150; vertical-alignment: center; overflow: elide;
+                    }
+                }
+                res-ta := TouchArea { clicked => { root.select_result(result.id); } }
+            }
+        }
+
+        if root.results.length == 0 && root.query != "": Rectangle {
+            height: Theme.space_14; border-radius: Theme.radius_md;
+            background: Theme.bg_100; border-width: 1px; border-color: Theme.border_0;
+            Text {
+                text: "No results found"; font-size: Theme.text_sm; font-family: Theme.font_body;
+                color: Theme.text_150;
+                horizontal-alignment: center; vertical-alignment: center;
+            }
+        }
+    }
+}

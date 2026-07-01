@@ -1,0 +1,31 @@
+export struct UiNote {
+    id: string,
+    name: string,
+    content: string,
+}
+
+export struct UiChat {
+    id: string,
+    title: string,
+}
+
+export struct UiMessage {
+    content: string,
+    is_user: bool,
+    timestamp: string,
+}
+
+export struct SearchResult {
+    id: string,
+    title: string,
+    description: string,
+}
+
+export struct PreviewLine {
+    text: string,
+    is_checkbox: bool,
+    is_checked: bool,
+    heading_level: int,
+    is_bullet: bool,
+    is_hr: bool,
+}

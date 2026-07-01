@@ -1,0 +1,250 @@
+import { Theme } from "theme.slint";
+import { UiNote, UiChat, UiMessage, SearchResult, PreviewLine } from "types.slint";
+import { FileEntry } from "files.slint";
+import { Titlebar } from "titlebar.slint";
+import { Sidebar } from "sidebar.slint";
+import { Dashboard } from "dashboard.slint";
+import { Editor } from "editor.slint";
+import { Chat } from "chat.slint";
+import { Files } from "files.slint";
+import { Settings } from "settings.slint";
+import { SearchPanel } from "search.slint";
+import { CommandPalette } from "command_palette.slint";
+import { StatusBar } from "statusbar.slint";
+
+export { Theme }
+
+export component MainWindow inherits Window {
+    title: "Timbo";
+    preferred-width: 1280px;
+    preferred-height: 800px;
+    min-width: 900px;
+    min-height: 600px;
+
+    // --- State ---
+    in-out property <string> current_view: "dashboard";
+    in-out property <bool> sidebar_open: true;
+    in-out property <bool> command_palette_open: false;
+    in-out property <bool> ai_online: false;
+    in-out property <bool> ai_thinking: false;
+    in-out property <bool> is_portable: false;
+    in-out property <string> active_model: "";
+    in-out property <string> ai_provider: "Local (llama.cpp)";
+    in-out property <string> status_text: "Ready";
+    in-out property <bool> loading: false;
+
+    // --- Profile ---
+    in property <image> avatar_image;
+    in property <bool> has_avatar: false;
+    callback choose_avatar();
+    callback avatar_changed(string);
+
+    // --- Window callbacks ---
+    callback close_window();
+    callback minimize_window();
+    callback maximize_window();
+
+    // --- Sidebar data ---
+    in-out property <string> profile_name: "";
+    in property <string> profile_initials: "";
+    in property <[UiNote]> notes_list: [];
+    in property <[UiChat]> chat_list: [];
+    in-out property <int> selected_note_index: -1;
+    in-out property <int> selected_chat_index: -1;
+
+    // --- Editor data ---
+    in-out property <string> note_title: "";
+    in-out property <string> note_content: "";
+    in-out property <string> saved_status: "";
+    in-out property <bool> editor_preview_mode: false;
+    in-out property <int> note_version: 0;
+    callback save_note(string, string);
+    callback create_note_request();
+    callback title_edited(string);
+    callback content_edited(string);
+
+    // --- Chat data ---
+    in property <[UiMessage]> messages: [];
+    in-out property <string> chat_message: "";
+    callback send_message(string);
+    callback new_chat();
+
+    // --- Sidebar callbacks ---
+    callback select_note(string, int);
+    callback select_chat(string, int);
+    callback open_settings();
+    callback open_files();
+
+    // --- File manager data ---
+    in property <string> current_path: "";
+    in property <[FileEntry]> files: [];
+    callback navigate_to(string);
+    callback go_back();
+    callback go_home();
+    callback refresh_files();
+    callback open_file(string);
+
+    // --- Settings data ---
+    in-out property <bool> use_local_ai: true;
+    in-out property <string> custom_api_url: "";
+    in-out property <string> custom_api_key: "";
+    in-out property <string> theme_mode: "dark";
+    in-out property <string> settings_save_status: "";
+
+    // --- Search ---
+    in-out property <string> search_query: "";
+    in property <[SearchResult]> search_results: [];
+    callback query_changed(string);
+
+    // --- Theme ---
+    callback theme_changed(string);
+    callback save_settings(string, bool, string, string, bool);
+
+    // --- Layout ---
+    VerticalLayout {
+        spacing: 0;
+        padding: 0;
+
+        key-handler := FocusScope {
+            width: 0px;
+            height: 0px;
+            key-pressed(event) => {
+                if (event.modifiers.control || event.modifiers.meta) {
+                    if (event.text == "k") { root.command_palette_open = !root.command_palette_open; accept }
+                    else if (event.text == "n") { root.create_note_request(); accept }
+                    else if (event.text == "s") { root.save_note(root.note_title, root.note_content); accept }
+                    else if (event.text == "f") { root.current_view = "search"; accept }
+                    else if (event.text == ",") { root.open_settings(); accept }
+                    else { reject }
+                } else if (event.text == Key.Escape) {
+                    if root.command_palette_open { root.command_palette_open = false; accept }
+                    else if root.current_view == "search" { root.current_view = "dashboard"; accept }
+                    else { reject }
+                } else { reject }
+            }
+        }
+
+        Titlebar {
+            current_view: root.current_view;
+            close => { root.close_window(); }
+            minimize => { root.minimize_window(); }
+            maximize => { root.maximize_window(); }
+            toggle_sidebar => { root.sidebar_open = !root.sidebar_open; }
+            open_search => { root.current_view = "search"; }
+            open_command_palette => { root.command_palette_open = true; }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            HorizontalLayout {
+                spacing: 0;
+
+                if root.sidebar_open: Sidebar {
+                    notes_list: root.notes_list;
+                    chat_list: root.chat_list;
+                    profile_name: root.profile_name;
+                    profile_initials: root.profile_initials;
+                    avatar_image: root.avatar_image;
+                    has_avatar: root.has_avatar;
+                    selected_note_index: root.selected_note_index;
+                    selected_chat_index: root.selected_chat_index;
+                    select_note(name, idx) => { root.select_note(name, idx); }
+                    select_chat(id, idx) => { root.select_chat(id, idx); }
+                    open_settings => { root.open_settings(); }
+                    open_files => { root.open_files(); }
+                    open_search => { root.current_view = "search"; }
+                    create_note => { root.create_note_request(); }
+                    new_chat => { root.new_chat(); }
+                    dashboard => { root.current_view = "dashboard"; }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    background: Theme.bg_50;
+                    clip: true;
+                    if root.current_view == "dashboard": Dashboard {
+                        notes_list: root.notes_list;
+                        ai_online: root.ai_online;
+                        user_name: root.profile_name;
+                        create_note => { root.create_note_request(); }
+                        new_chat => { root.new_chat(); }
+                        open_note(name) => { root.select_note(name, -1); }
+                    }
+                    if root.current_view == "notes": Rectangle {
+                        horizontal-stretch: 1; vertical-stretch: 1;
+                        for key in [root.note_version]: Editor {
+                            note_title: root.note_title;
+                            note_content: root.note_content;
+                            saved_status: root.saved_status;
+                            preview_mode: root.editor_preview_mode;
+                            save => { root.save_note(root.note_title, root.note_content); }
+                            title_edited(t) => { root.title_edited(t); }
+                            content_edited(t) => { root.content_edited(t); }
+                        }
+                    }
+                    if root.current_view == "chat": Chat {
+                        messages: root.messages;
+                        current_message: root.chat_message;
+                        ai_online: root.ai_online;
+                        ai_thinking: root.ai_thinking;
+                        send_message(text) => { root.send_message(text); }
+                        new_chat => { root.new_chat(); }
+                    }
+                    if root.current_view == "files": Files {
+                        current_path: root.current_path;
+                        file_entries: root.files;
+                        navigate_back => { root.go_back(); }
+                        navigate_home => { root.go_home(); }
+                        refresh => { root.refresh_files(); }
+                        open_file(path) => { root.open_file(path); }
+                        open_folder(path) => { root.navigate_to(path); }
+                    }
+                    if root.current_view == "settings": Settings {
+                        display_name: root.profile_name;
+                        use_local_ai: root.use_local_ai;
+                        custom_api_url: root.custom_api_url;
+                        custom_api_key: root.custom_api_key;
+                        theme_mode: root.theme_mode;
+                        is_portable: root.is_portable;
+                        avatar_image: root.avatar_image;
+                        has_avatar: root.has_avatar;
+                        save_status: root.settings_save_status;
+                        theme_changed(mode) => { root.theme_changed(mode); }
+                        save_settings(name, local, url, key, portable) => { root.save_settings(name, local, url, key, portable); }
+                        choose_avatar => { root.choose_avatar(); }
+                    }
+                    if root.current_view == "search": SearchPanel {
+                        query: root.search_query;
+                        results: root.search_results;
+                        query_changed(q) => { root.search_query = q; root.query_changed(q); }
+                        select_result(t) => { root.search_query = ""; root.select_note(t, -1); }
+                        close_search => { root.current_view = "dashboard"; }
+                    }
+                }
+            }
+        }
+
+        Rectangle { height: 1px; background: Theme.border_0; }
+
+        StatusBar {
+            ai_online: root.ai_online;
+            ai_thinking: root.ai_thinking;
+            is_portable: root.is_portable;
+            active_model: root.active_model;
+            ai_provider: root.ai_provider;
+            status_text: root.status_text;
+        }
+    }
+
+    CommandPalette {
+        open: root.command_palette_open;
+        query: root.search_query;
+        close => { root.command_palette_open = false; }
+        switch_view(view) => { root.current_view = view; root.command_palette_open = false; }
+        new_note => { root.create_note_request(); root.command_palette_open = false; }
+        new_chat => { root.new_chat(); root.command_palette_open = false; }
+        open_settings_cmd => { root.current_view = "settings"; root.command_palette_open = false; }
+        open_files_cmd => { root.current_view = "files"; root.command_palette_open = false; }
+        toggle_sidebar_cmd => { root.sidebar_open = !root.sidebar_open; root.command_palette_open = false; }
+    }
+}

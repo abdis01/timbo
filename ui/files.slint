@@ -1,0 +1,87 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+
+export struct FileEntry {
+    name: string,
+    path: string,
+    is_dir: bool,
+}
+
+export component Files inherits Rectangle {
+    in property <string> current_path: "/";
+    in property <[FileEntry]> file_entries: [];
+    callback navigate_back();
+    callback navigate_home();
+    callback refresh();
+    callback open_file(string);
+    callback open_folder(string);
+
+    background: Theme.bg_50;
+
+    VerticalLayout {
+        spacing: 0;
+
+        Rectangle {
+            height: Theme.space_10; background: Theme.bg_100;
+            HorizontalLayout {
+                padding: Theme.space_3; spacing: Theme.space_2;
+                Rectangle {
+                    width: 28px; height: 28px; border-radius: Theme.radius_md;
+                    background: up-ta.has-hover ? Theme.bg_300 : Theme.bg_200;
+                    animate background { duration: Theme.duration_fast; }
+                    Text { text: "\u{2190}"; font-family: Theme.font_body; font-size: Theme.text_sm; color: Theme.text_100; horizontal-alignment: center; vertical-alignment: center; }
+                    up-ta := TouchArea { clicked => { root.navigate_back(); } }
+                }
+                Rectangle {
+                    width: 28px; height: 28px; border-radius: Theme.radius_md;
+                    background: home-ta.has-hover ? Theme.bg_300 : Theme.bg_200;
+                    animate background { duration: Theme.duration_fast; }
+                    Text { text: "\u{2302}"; font-family: Theme.font_body; font-size: Theme.text_sm; color: Theme.text_100; horizontal-alignment: center; vertical-alignment: center; }
+                    home-ta := TouchArea { clicked => { root.navigate_home(); } }
+                }
+                Text {
+                    text: root.current_path; font-size: Theme.text_sm; font-family: Theme.font_body;
+                    color: Theme.text_100;
+                    vertical-alignment: center; horizontal-stretch: 1; overflow: elide;
+                }
+                Rectangle {
+                    width: 28px; height: 28px; border-radius: Theme.radius_md;
+                    background: ref-ta.has-hover ? Theme.bg_300 : Theme.bg_200;
+                    animate background { duration: Theme.duration_fast; }
+                    Text { text: "\u{21BB}"; font-family: Theme.font_body; font-size: Theme.text_sm; color: Theme.text_100; horizontal-alignment: center; vertical-alignment: center; }
+                    ref-ta := TouchArea { clicked => { root.refresh(); } }
+                }
+            }
+        }
+
+        Rectangle { height: 1px; background: Theme.border_0; }
+
+        if root.file_entries.length == 0: Rectangle {
+            vertical-stretch: 1;
+            Text { text: "No files found"; font-family: Theme.font_body; font-size: Theme.text_sm; color: Theme.text_150; horizontal-alignment: center; vertical-alignment: center; }
+        }
+
+        if root.file_entries.length > 0: ListView {
+            vertical-stretch: 1;
+            for entry in root.file_entries: Rectangle {
+                height: Theme.space_8; border-radius: Theme.radius_md;
+                background: f-ta.has-hover ? Theme.bg_200 : transparent;
+                animate background { duration: Theme.duration_fast; }
+                HorizontalLayout {
+                    padding-left: Theme.space_4; padding-right: Theme.space_4; spacing: Theme.space_2;
+                    Text {
+                        text: entry.is_dir ? "/" : "";
+                        font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_150; vertical-alignment: center; min-width: 16px;
+                    }
+                    Text { text: entry.name; font-size: Theme.text_sm; font-family: Theme.font_body; color: Theme.text_50; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                }
+                f-ta := TouchArea {
+                    clicked => {
+                        if entry.is_dir { root.open_folder(entry.path); }
+                        else { root.open_file(entry.path); }
+                    }
+                }
+            }
+        }
+    }
+}

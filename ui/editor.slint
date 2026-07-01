@@ -1,0 +1,107 @@
+import { LineEdit, TextEdit, ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+
+export component Editor inherits Rectangle {
+    in-out property <string> note_title: "";
+    in-out property <string> note_content: "";
+    in property <string> saved_status: "";
+    in-out property <bool> preview_mode: false;
+
+    callback save();
+    callback title_edited(string);
+    callback content_edited(string);
+
+    background: Theme.bg_50;
+
+    VerticalLayout {
+        padding: 0; spacing: 0;
+
+        Rectangle {
+            height: Theme.height_toolbar;
+            background: Theme.bg_100;
+            HorizontalLayout {
+                padding: Theme.space_3; spacing: Theme.space_2;
+                Text {
+                    text: root.preview_mode ? "Preview" : "Edit";
+                    font-size: Theme.text_md; font-weight: Theme.font_semibold;
+                    font-family: Theme.font_heading;
+                    color: Theme.text_0; vertical-alignment: center; horizontal-stretch: 1;
+                }
+                if root.saved_status == "Saved": Text {
+                    text: "Saved"; font-size: Theme.text_xxs; font-family: Theme.font_body;
+                    color: Theme.success_text; vertical-alignment: center;
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Rectangle {
+                    width: 72px; height: 28px; border-radius: Theme.radius_md;
+                    background: preview-ta.has-hover ? Theme.bg_300 : Theme.bg_200;
+                    animate background { duration: Theme.duration_fast; }
+                    Text {
+                        text: root.preview_mode ? "Edit" : "Preview";
+                        font-family: Theme.font_body; font-size: Theme.text_xs; color: Theme.text_50;
+                        horizontal-alignment: center; vertical-alignment: center;
+                    }
+                    preview-ta := TouchArea { clicked => { root.preview_mode = !root.preview_mode; } }
+                }
+                Rectangle {
+                    width: 56px; height: 28px; border-radius: Theme.radius_md;
+                    background: save-ta.has-hover ? Theme.accent_bg : Theme.accent_0;
+                    animate background { duration: Theme.duration_fast; }
+                    Text {
+                        text: "Save"; font-family: Theme.font_body; font-size: Theme.text_xs; color: Theme.accent_text;
+                        horizontal-alignment: center; vertical-alignment: center;
+                    }
+                    save-ta := TouchArea { clicked => { root.save(); } }
+                }
+            }
+        }
+
+        Rectangle { height: 1px; background: Theme.border_0; }
+
+        Rectangle {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding-left: Theme.space_8;
+                padding-right: Theme.space_8;
+                padding-top: Theme.space_6;
+                padding-bottom: Theme.space_6;
+                spacing: Theme.space_4;
+
+                title-input := LineEdit {
+                    text: root.note_title;
+                    font-size: Theme.text_3xl;
+                    font-family: Theme.font_heading;
+                    placeholder-text: "Untitled";
+                    edited => { root.title_edited(self.text); }
+                }
+
+                Rectangle { height: 1px; background: Theme.border_0; }
+
+                if !root.preview_mode: content-edit := TextEdit {
+                    vertical-stretch: 1;
+                    text: root.note_content;
+                    font-size: Theme.text_base;
+                    font-family: Theme.font_body;
+                    placeholder-text: "Start writing...";
+                    wrap: word-wrap;
+                    edited => { root.content_edited(self.text); }
+                }
+
+                if root.preview_mode: ScrollView {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        spacing: Theme.space_3;
+                        padding-bottom: Theme.space_16;
+                        Text {
+                            text: root.note_content;
+                            font-size: Theme.text_base;
+                            font-family: Theme.font_body;
+                            color: Theme.text_50;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
